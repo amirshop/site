@@ -1,0 +1,15 @@
+# Dependencies
+node_modules
+.nuxt
+.output
+dist
+build
+
+# Lock files
+*.lock
+pnpm-lock.yaml
+bun.lock
+
+# Generated files
+.data
+

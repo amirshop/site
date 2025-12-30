@@ -1,427 +1,294 @@
 <template>
-  <UPage :ui="{ root: 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' }">
-    <!-- Hero Section -->
+  <UPage>
     <UPageHero
       title="تماس با ما"
-      description="ما اینجا هستیم تا به شما کمک کنیم. سوالات، پیشنهادات و نظرات خود را با ما در میان بگذارید."
-      :ui="{ container: 'text-center' }"
-    >
-      <template #links>
-        <UButton
-          to="#contact-form"
-          color="primary"
-          size="lg"
-          trailing-icon="i-lucide-arrow-down"
-        >
-          ارسال پیام
-        </UButton>
-        <UButton
-          href="tel:09198881400"
-          variant="outline"
-          size="lg"
-          leading-icon="i-lucide-phone"
-        >
-          تماس مستقیم
-        </UButton>
-      </template>
-    </UPageHero>
-
-    <USeparator />
-
-    <!-- Alert Banner -->
-    <UAlert
-      color="primary"
-      variant="subtle"
-      icon="i-lucide-info"
-      title="زمان پاسخگویی"
-      description="ما معمولاً در کمتر از 24 ساعت به پیام‌های شما پاسخ می‌دهیم"
-      class="my-8"
+      description="سوالی دارید؟ ما اینجا هستیم تا به شما کمک کنیم"
     />
 
-    <!-- Contact Methods with PageFeature -->
-    <UPageSection
-      title="روش‌های ارتباط با ما"
-      description="از طریق روش‌های مختلف می‌توانید با ما در ارتباط باشید"
-      :features="contactFeatures"
-    />
-
-    <USeparator />
-
-    <!-- Contact Info Cards with PageGrid -->
-    <UPageSection title="اطلاعات تماس" description="جزئیات تماس ما">
-      <UPageGrid
-        :ui="{ grid: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' }"
-      >
-        <UCard
-          v-for="(contact, index) in contactInfo"
-          :key="index"
-          :ui="{ body: 'p-6' }"
-        >
-          <div class="flex flex-col items-center text-center gap-4">
-            <div
-              class="w-16 h-16 rounded-full flex items-center justify-center"
-              :class="contact.colorClass"
-            >
-              <UIcon :name="contact.icon" class="w-8 h-8" />
-            </div>
-            <div>
-              <h3 class="text-lg font-semibold mb-2">{{ contact.title }}</h3>
-              <p class="text-gray-600 dark:text-gray-400 mb-3">
-                {{ contact.description }}
+    <UPageSection>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Contact Form -->
+        <div>
+          <UCard>
+            <template #header>
+              <h3 class="text-xl font-bold">ارسال پیام</h3>
+              <p class="text-muted text-sm mt-1">
+                فرم زیر را پر کنید، در اسرع وقت با شما تماس می‌گیریم
               </p>
-              <div class="flex flex-col gap-2">
-                <UBadge
-                  v-if="contact.badge"
-                  :color="contact.badgeColor"
-                  variant="subtle"
-                  size="sm"
-                  block
-                >
-                  {{ contact.badge }}
-                </UBadge>
-                <UButton
-                  :href="contact.link"
-                  :variant="contact.buttonVariant"
-                  :color="contact.buttonColor"
-                  size="sm"
-                  block
-                  :leading-icon="contact.icon"
-                >
-                  {{ contact.buttonText }}
-                </UButton>
+            </template>
+
+            <form class="space-y-4" @submit.prevent="handleSubmit">
+              <UFormField label="نام و نام خانوادگی" required>
+                <UInput v-model="form.name" placeholder="نام خود را وارد کنید" />
+              </UFormField>
+
+              <UFormField label="ایمیل" required>
+                <UInput
+                  v-model="form.email"
+                  type="email"
+                  placeholder="example@email.com"
+                  dir="ltr"
+                />
+              </UFormField>
+
+              <UFormField label="شماره تماس">
+                <UInput
+                  v-model="form.phone"
+                  type="tel"
+                  placeholder="09121234567"
+                  dir="ltr"
+                />
+              </UFormField>
+
+              <UFormField label="موضوع" required>
+                <USelect
+                  v-model="form.subject"
+                  :items="subjectOptions"
+                  placeholder="موضوع پیام را انتخاب کنید"
+                />
+              </UFormField>
+
+              <UFormField label="پیام" required>
+                <UTextarea
+                  v-model="form.message"
+                  placeholder="پیام خود را بنویسید..."
+                  :rows="5"
+                />
+              </UFormField>
+
+              <UButton type="submit" block size="lg" :loading="isSubmitting">
+                ارسال پیام
+              </UButton>
+            </form>
+          </UCard>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="space-y-6">
+          <!-- Info Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <UCard v-if="contact.phone">
+              <div class="flex items-center gap-4">
+                <div class="p-3 bg-primary/10 rounded-lg">
+                  <UIcon name="i-lucide-phone" class="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <p class="text-sm text-muted">تلفن</p>
+                  <a
+                    :href="`tel:${contact.phone}`"
+                    class="font-medium hover:text-primary"
+                    dir="ltr"
+                  >
+                    {{ contact.phone }}
+                  </a>
+                </div>
+              </div>
+            </UCard>
+
+            <UCard v-if="contact.mobile">
+              <div class="flex items-center gap-4">
+                <div class="p-3 bg-primary/10 rounded-lg">
+                  <UIcon name="i-lucide-smartphone" class="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <p class="text-sm text-muted">موبایل</p>
+                  <a
+                    :href="`tel:${contact.mobile}`"
+                    class="font-medium hover:text-primary"
+                    dir="ltr"
+                  >
+                    {{ contact.mobile }}
+                  </a>
+                </div>
+              </div>
+            </UCard>
+
+            <UCard v-if="contact.email">
+              <div class="flex items-center gap-4">
+                <div class="p-3 bg-primary/10 rounded-lg">
+                  <UIcon name="i-lucide-mail" class="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <p class="text-sm text-muted">ایمیل</p>
+                  <a
+                    :href="`mailto:${contact.email}`"
+                    class="font-medium hover:text-primary"
+                    dir="ltr"
+                  >
+                    {{ contact.email }}
+                  </a>
+                </div>
+              </div>
+            </UCard>
+
+            <UCard v-if="workingHours">
+              <div class="flex items-center gap-4">
+                <div class="p-3 bg-primary/10 rounded-lg">
+                  <UIcon name="i-lucide-clock" class="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <p class="text-sm text-muted">ساعت کاری</p>
+                  <p class="font-medium whitespace-pre-line text-sm">
+                    {{ workingHours }}
+                  </p>
+                </div>
+              </div>
+            </UCard>
+          </div>
+
+          <!-- Address -->
+          <UCard v-if="fullAddress">
+            <div class="flex gap-4">
+              <div class="p-3 bg-primary/10 rounded-lg h-fit">
+                <UIcon name="i-lucide-map-pin" class="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <p class="text-sm text-muted mb-1">آدرس</p>
+                <p class="font-medium">{{ fullAddress }}</p>
               </div>
             </div>
-          </div>
-        </UCard>
-      </UPageGrid>
+          </UCard>
+
+          <!-- Social Links -->
+          <UCard v-if="socialLinks.length > 0">
+            <h4 class="font-medium mb-4">ما را در شبکه‌های اجتماعی دنبال کنید</h4>
+            <div class="flex gap-3">
+              <UButton
+                v-for="item in socialLinks"
+                :key="item.label"
+                :icon="item.icon"
+                color="neutral"
+                variant="soft"
+                :to="item.to"
+                :aria-label="item.label"
+                size="lg"
+                target="_blank"
+              />
+            </div>
+          </UCard>
+        </div>
+      </div>
     </UPageSection>
-
-    <USeparator />
-
-    <!-- Working Hours Timeline -->
-    <UPageSection
-      title="ساعات کاری"
-      description="ما در ساعات زیر در خدمت شما هستیم"
-      :ui="{ container: 'w-full max-w-2xl mx-auto' }"
-    >
-      <UTimeline :items="workingHours" orientation="horizontal" />
-    </UPageSection>
-
-    <USeparator />
-
-    <!-- Contact Form -->
-    <UPageSection
-      id="contact-form"
-      title="فرم تماس"
-      description="پیام خود را برای ما ارسال کنید"
-      :ui="{ container: 'w-full max-w-2xl mx-auto' }"
-    >
-      <UCard>
-        <UForm
-          :schema="formSchema"
-          :state="formState"
-          class="space-y-6"
-          @submit="onSubmit"
-        >
-          <UFormField label="نام و نام خانوادگی" name="name" required>
-            <UInput
-              v-model="formState.name"
-              placeholder="نام و نام خانوادگی"
-              size="lg"
-              class="w-full"
-            >
-              <template #leading>
-                <UIcon name="i-lucide-user" />
-              </template>
-            </UInput>
-          </UFormField>
-
-          <UFormField label="ایمیل" name="email" required>
-            <UInput
-              v-model="formState.email"
-              type="email"
-              placeholder="example@email.com"
-              size="lg"
-              class="w-full"
-            >
-              <template #leading>
-                <UIcon name="i-lucide-mail" />
-              </template>
-            </UInput>
-          </UFormField>
-
-          <UFormField label="شماره تماس" name="phone">
-            <UInput
-              v-model="formState.phone"
-              type="tel"
-              placeholder="09123456789"
-              size="lg"
-              class="w-full"
-            >
-              <template #leading>
-                <UIcon name="i-lucide-phone" />
-              </template>
-            </UInput>
-          </UFormField>
-
-          <UFormField label="موضوع" name="subject" required>
-            <USelect
-              v-model="formState.subject"
-              :options="subjectOptions"
-              placeholder="انتخاب موضوع"
-              size="lg"
-              class="w-full"
-            >
-              <template #leading>
-                <UIcon name="i-lucide-tag" />
-              </template>
-            </USelect>
-          </UFormField>
-
-          <UFormField label="پیام" name="message" required>
-            <UTextarea
-              v-model="formState.message"
-              placeholder="پیام خود را اینجا بنویسید..."
-              :rows="6"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField name="terms">
-            <UCheckbox
-              v-model="formState.terms"
-              label="با قوانین و مقررات موافقم"
-              class="w-full"
-            />
-          </UFormField>
-
-          <div class="flex gap-3">
-            <UButton
-              type="submit"
-              color="primary"
-              size="lg"
-              block
-              :loading="isSubmitting"
-              trailing-icon="i-lucide-send"
-            >
-              ارسال پیام
-            </UButton>
-            <UButton
-              block
-              type="button"
-              variant="outline"
-              size="lg"
-              @click="resetForm"
-            >
-              پاک کردن
-            </UButton>
-          </div>
-        </UForm>
-      </UCard>
-    </UPageSection>
-
-    <USeparator />
-
-    <!-- Process Timeline -->
-    <UPageSection
-      title="فرآیند پاسخگویی"
-      description="بعد از ارسال پیام، این مراحل را طی می‌کنیم"
-    >
-      <UTimeline :items="processSteps" />
-    </UPageSection>
-
-    <USeparator />
-
-    <!-- CTA Section -->
-    <UPageCTA
-      title="آماده شروع هستید؟"
-      description="اگر سوال فوری دارید، مستقیماً با ما تماس بگیرید"
-      :links="[
-        {
-          label: 'تماس تلفنی',
-          to: 'tel:09198881400',
-          color: 'primary',
-          variant: 'solid',
-          size: 'lg'
-        },
-        {
-          label: 'ارسال ایمیل',
-          to: 'mailto:maghami.a1987@gmail.com',
-          color: 'neutral',
-          variant: 'outline',
-          size: 'lg'
-        }
-      ]"
-    />
   </UPage>
 </template>
 
 <script setup lang="ts">
-import * as z from 'zod';
-import type { FormSubmitEvent } from '@nuxt/ui';
-
 definePageMeta({
   layout: 'landing'
-});
+})
 
-const toast = useToast();
-const isSubmitting = ref(false);
+useSeoMeta({
+  title: 'تماس با ما'
+})
 
-// Contact Features
-const contactFeatures = [
-  {
-    icon: 'i-lucide-phone',
-    title: 'تماس تلفنی',
-    description: 'برای پشتیبانی فوری با ما تماس بگیرید'
-  },
-  {
-    icon: 'i-lucide-mail',
-    title: 'ایمیل',
-    description: 'پیام خود را از طریق ایمیل ارسال کنید'
-  },
-  {
-    icon: 'i-lucide-message-square',
-    title: 'فرم تماس',
-    description: 'از طریق فرم تماس با ما در ارتباط باشید'
-  }
-];
+const { contact, social, workingHours } = useSettings()
 
-// Contact Info
-const contactInfo = [
-  {
-    icon: 'i-lucide-phone',
-    title: 'تلفن تماس',
-    description: 'برای تماس مستقیم با ما',
-    link: 'tel:09198881400',
-    buttonText: '09198881400',
-    buttonVariant: 'solid' as const,
-    buttonColor: 'primary' as const,
-    badge: 'پاسخ فوری',
-    badgeColor: 'success' as const,
-    colorClass:
-      'bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400'
-  },
-  {
-    icon: 'i-lucide-mail',
-    title: 'ایمیل',
-    description: 'ارسال پیام از طریق ایمیل',
-    link: 'mailto:maghami.a1987@gmail.com',
-    buttonText: 'ارسال ایمیل',
-    buttonVariant: 'outline' as const,
-    buttonColor: 'primary' as const,
-    badge: 'پاسخ در 24 ساعت',
-    badgeColor: 'info' as const,
-    colorClass: 'bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400'
-  },
-  {
-    icon: 'i-lucide-clock',
-    title: 'ساعات کاری',
-    description: 'شنبه تا پنج‌شنبه',
-    link: '#',
-    buttonText: '9:00 - 18:00',
-    buttonVariant: 'subtle' as const,
-    buttonColor: 'neutral' as const,
-    badge: 'آنلاین',
-    badgeColor: 'success' as const,
-    colorClass:
-      'bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400'
-  }
-];
-
-// Working Hours Timeline
-const workingHours = [
-  {
-    label: 'شنبه تا چهارشنبه',
-    content: '9:00 صبح تا 6:00 عصر',
-    icon: 'i-lucide-calendar'
-  },
-  {
-    label: 'پنج‌شنبه',
-    content: '9:00 صبح تا 1:00 بعدازظهر',
-    icon: 'i-lucide-calendar-days'
-  },
-  {
-    label: 'جمعه',
-    content: 'تعطیل',
-    icon: 'i-lucide-calendar-x',
-    color: 'error' as const
-  }
-];
-
-// Process Steps Timeline
-const processSteps = [
-  {
-    label: 'ارسال پیام',
-    content: 'پیام شما توسط تیم ما دریافت می‌شود',
-    icon: 'i-lucide-send',
-    color: 'primary' as const
-  },
-  {
-    label: 'بررسی',
-    content: 'پیام شما در کمتر از 2 ساعت بررسی می‌شود',
-    icon: 'i-lucide-search',
-    color: 'info' as const
-  },
-  {
-    label: 'پاسخ',
-    content: 'در کمتر از 24 ساعت به شما پاسخ داده می‌شود',
-    icon: 'i-lucide-message-circle',
-    color: 'success' as const
-  }
-];
-
-// Form Schema
-const formSchema = z.object({
-  name: z.string().min(2, 'نام باید حداقل 2 کاراکتر باشد'),
-  email: z.string().email('ایمیل معتبر نیست'),
-  phone: z.string().optional(),
-  subject: z.string().min(1, 'لطفاً موضوع را انتخاب کنید'),
-  message: z.string().min(10, 'پیام باید حداقل 10 کاراکتر باشد'),
-  terms: z.boolean().refine((val) => val === true, 'باید با قوانین موافقت کنید')
-});
-
-type FormSchema = z.output<typeof formSchema>;
-
-const formState = reactive<Partial<FormSchema>>({
+const form = ref({
   name: '',
   email: '',
   phone: '',
   subject: '',
-  message: '',
-  terms: false
-});
+  message: ''
+})
+
+const isSubmitting = ref(false)
 
 const subjectOptions = [
-  { label: 'پشتیبانی', value: 'support' },
-  { label: 'فروش', value: 'sales' },
-  { label: 'همکاری', value: 'partnership' },
-  { label: 'سایر', value: 'other' }
-];
+  { value: 'general', label: 'سوال عمومی' },
+  { value: 'order', label: 'پیگیری سفارش' },
+  { value: 'return', label: 'مرجوعی کالا' },
+  { value: 'complaint', label: 'شکایت' },
+  { value: 'suggestion', label: 'پیشنهاد' },
+  { value: 'partnership', label: 'همکاری' }
+]
 
-async function onSubmit(_event: FormSubmitEvent<FormSchema>) {
-  isSubmitting.value = true;
+const fullAddress = computed(() => {
+  const parts = [
+    contact.value.address,
+    contact.value.city,
+    contact.value.province
+  ].filter(Boolean)
+  return parts.join('، ')
+})
 
-  // Simulate API call
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+const socialLinks = computed(() => {
+  const links = []
 
-  toast.add({
-    title: 'پیام با موفقیت ارسال شد',
-    description: 'ما در اسرع وقت به شما پاسخ خواهیم داد',
-    color: 'success',
-    icon: 'i-lucide-check-circle'
-  });
+  if (social.value.instagram) {
+    links.push({
+      icon: 'i-simple-icons-instagram',
+      label: 'اینستاگرام',
+      to: social.value.instagram
+    })
+  }
 
-  resetForm();
-  isSubmitting.value = false;
-}
+  if (social.value.telegram) {
+    links.push({
+      icon: 'i-simple-icons-telegram',
+      label: 'تلگرام',
+      to: social.value.telegram
+    })
+  }
 
-function resetForm() {
-  formState.name = '';
-  formState.email = '';
-  formState.phone = '';
-  formState.subject = '';
-  formState.message = '';
-  formState.terms = false;
+  if (social.value.whatsapp) {
+    links.push({
+      icon: 'i-simple-icons-whatsapp',
+      label: 'واتساپ',
+      to: social.value.whatsapp
+    })
+  }
+
+  if (social.value.twitter) {
+    links.push({
+      icon: 'i-simple-icons-x',
+      label: 'توییتر',
+      to: social.value.twitter
+    })
+  }
+
+  if (social.value.youtube) {
+    links.push({
+      icon: 'i-simple-icons-youtube',
+      label: 'یوتیوب',
+      to: social.value.youtube
+    })
+  }
+
+  return links
+})
+
+const handleSubmit = async () => {
+  isSubmitting.value = true
+
+  try {
+    // TODO: Implement contact form submission
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+
+    // Reset form
+    form.value = {
+      name: '',
+      email: '',
+      phone: '',
+      subject: '',
+      message: ''
+    }
+
+    // Show success message
+    const toast = useToast()
+    toast.add({
+      title: 'پیام شما ارسال شد',
+      description: 'به زودی با شما تماس خواهیم گرفت',
+      color: 'success'
+    })
+  } catch {
+    const toast = useToast()
+    toast.add({
+      title: 'خطا در ارسال پیام',
+      description: 'لطفاً دوباره تلاش کنید',
+      color: 'error'
+    })
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
